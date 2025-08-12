@@ -149,7 +149,7 @@ function DashboardTab() {
                                   color: mode === "dark" ? "white" : "",
                                 }}
                               >
-                                {item.paymentId}
+                                {index + 1}
                               </td>
                               <th
                                 scope="row"
@@ -348,7 +348,7 @@ function DashboardTab() {
                                       color: mode === "dark" ? "white" : "",
                                     }}
                                   >
-                                    {allorder.paymentId || "N/A"}
+                                    {Index + 1}
                                   </td>
                                   <th
                                     scope="row"

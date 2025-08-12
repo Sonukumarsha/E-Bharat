@@ -47,10 +47,10 @@ function ProductCard() {
                 ) : (
                 <div className="flex flex-wrap -m-4">
                     {product && product.filter((obj) => obj.title?.toLowerCase().includes(searchKey || '')).filter
-                    ((obj)=> obj.category?.toLowerCase().includes(filterType || '')).map((item, index) => {
+                    ((obj)=> obj.category?.toLowerCase().includes(filterType || '')).filter((obj) => obj.price.includes(filterPrice)).slice(0,8).map((item, index) => {
                         const {title, price, description, imageUrl, id} = item
                         return (
-                            <div key={id || index} className="p-4 md:w-1/4  drop-shadow-lg " >
+                            <div onClick={()=> window.location.href =`/productinfo/${id}`} key={ index} className="p-4 md:w-1/4  drop-shadow-lg " >
                                 <div className="h-full border-2 hover:shadow-gray-100 hover:shadow-2xl transition-shadow duration-300 ease-in-out    border-gray-200 border-opacity-60 rounded-2xl overflow-hidden" style={{ backgroundColor: mode === 'dark' ? 'rgb(46 49 55)' : '', color: mode === 'dark' ? 'white' : '', }} >
                                     <div className="flex justify-center cursor-pointer" onClick={() => goToProductInfo(item)}>
                                         <img 

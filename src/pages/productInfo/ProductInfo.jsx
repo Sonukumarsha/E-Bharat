@@ -1,74 +1,96 @@
 import React, { useContext, useEffect, useState } from 'react'
 import Layout from '../../components/layout/Layout'
-import myContext from '../../context/data/myContext'
-import { useParams } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
-import { addToCart } from '../../redux/cartSlice'
-import { toast } from 'react-toastify'
+import myContext from '../../context/data/myContext';
+import { useParams } from 'react-router';
+import { useDispatch, useSelector } from 'react-redux';
+import { doc, getDoc } from 'firebase/firestore';
+import { toast } from 'react-toastify';
+import { addToCart } from '../../redux/cartSlice';
+import { fireDB } from '../../firebase/FirebaseConfig';
 
 function ProductInfo() {
-    const context = useContext(myContext)
-    const { mode, product, loading } = context
-    const { id } = useParams()
+    const context = useContext(myContext);
+    const { loading, setLoading } = context;
+
+    const [products, setProducts] = useState('')
+    const params = useParams()
+    // console.log(products.title)
+
+    const getProductData = async () => {
+        setLoading(true)
+        try {
+            if (!params.id) {
+                toast.error("Product ID is missing");
+                setLoading(false);
+                return;
+            }
+            
+            const productTemp = await getDoc(doc(fireDB, "products", params.id))
+            
+            if (productTemp.exists()) {
+                setProducts(productTemp.data());
+            } else {
+                toast.error("Product not found");
+                console.log("No such product exists");
+            }
+            
+            setLoading(false)
+        } catch (error) {
+            console.log("Error getting product:", error);
+            toast.error("Failed to load product");
+            setLoading(false)
+        }
+    }
+
+
+    useEffect(() => {
+        getProductData()
+
+    }, [])
+
+
+
     const dispatch = useDispatch()
     const cartItems = useSelector((state) => state.cart)
-    
-    const [productData, setProductData] = useState(null)
+    // console.log(cartItems)
 
-    useEffect(() => {
-        if (product && id) {
-            const foundProduct = product.find(item => item.id === id)
-            console.log('found product', foundProduct)
-            setProductData(foundProduct)
-        }
-    }, [id, product])
-
-    const addCart = (item) => {
-        console.log("Adding to cart")
-        dispatch(addToCart(item))
-        toast.success('Added to cart successfully!')
+    // add to cart
+    const addCart = (products) => {
+        dispatch(addToCart(products))
+        toast.success('add to cart');
     }
 
-    // Save cart to localStorage when it changes
     useEffect(() => {
-        localStorage.setItem('cart', JSON.stringify(cartItems))
+        localStorage.setItem('cart', JSON.stringify(cartItems));
     }, [cartItems])
 
-    if (loading) {
-        return (
-            <Layout>
-                <div className="flex justify-center items-center h-screen">
-                    <div className="text-lg">Loading...</div>
-                </div>
-            </Layout>
-        )
-    }
 
-    if (!productData) {
-        return (
-            <Layout>
-                <div className="flex justify-center items-center h-screen">
-                    <div className="text-lg">Product not found</div>
-                </div>
-            </Layout>
-        )
-    }
+
+
     return (
         <Layout>
-            <section className="text-gray-600 body-font overflow-hidden" style={{ backgroundColor: mode === 'dark' ? 'rgb(46 49 55)' : '', color: mode === 'dark' ? 'white' : '' }}>
-                <div className="container px-5 py-20 mx-auto">
-                    <div className="lg:w-4/5 mx-auto flex flex-wrap">
+            <section className="text-gray-600 body-font overflow-hidden">
+                <div className="container px-5 py-10 mx-auto">
+                    {loading ? (
+                        <div className="flex justify-center items-center h-80">
+                            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
+                        </div>
+                    ) : (products ? (
+                        <div className="lg:w-4/5 mx-auto flex flex-wrap">
                         <img
                             alt="ecommerce"
-                            className="lg:w-1/2 w-full lg:h-auto h-64 object-cover object-center rounded"
-                            src={productData.imageUrl}
+                            className="lg:w-1/3 w-full lg:h-auto object-cover object-center rounded"
+                            src={products.imageUrl || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0PC90ZXh0Pjwvc3ZnPg=='}
+                            onError={(e) => {
+                                e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0PC90ZXh0Pjwvc3ZnPg==';
+                            }}
                         />
                         <div className="lg:w-1/2 w-full lg:pl-10 lg:py-6 mt-6 lg:mt-0">
-                            <h2 className="text-sm title-font text-gray-500 tracking-widest" style={{ color: mode === 'dark' ? 'white' : '' }}>
-                                {productData.category}
+                            <h2 className="text-sm title-font text-gray-500 tracking-widest">
+                                BRAND NAME
                             </h2>
-                            <h1 className="text-gray-900 text-3xl title-font font-medium mb-1" style={{ color: mode === 'dark' ? 'white' : '' }}>
-                                {productData.title}
+                            <h1 className="text-gray-900 text-3xl title-font font-medium mb-1">
+                                {products.title}
                             </h1>
                             <div className="flex mb-4">
                                 <span className="flex items-center">
@@ -168,17 +190,15 @@ function ProductInfo() {
                                     </a>
                                 </span>
                             </div>
-                            <p className="leading-relaxed border-b-2 mb-5 pb-5" style={{ color: mode === 'dark' ? 'white' : '' }}>
-                                {productData.description}
+                            <p className="leading-relaxed border-b-2 mb-5 pb-5">
+                                {products.description}
                             </p>
-                         
+
                             <div className="flex">
-                                <span className="title-font font-medium text-2xl text-gray-900" style={{ color: mode === 'dark' ? 'white' : '' }}>
-                                    ₹{productData.price}
+                                <span className="title-font font-medium text-2xl text-gray-900">
+                                ₹{products.price}
                                 </span>
-                                <button 
-                                    onClick={() => addCart(productData)}
-                                    className="flex ml-auto text-white bg-pink-600 border-0 py-2 px-6 focus:outline-none hover:bg-pink-700 rounded">
+                                <button  onClick={()=>addCart(products)} className="flex ml-auto text-white bg-indigo-500 border-0 py-2 px-6 focus:outline-none hover:bg-indigo-600 rounded">
                                     Add To Cart
                                 </button>
                                 <button className="rounded-full w-10 h-10 bg-gray-200 p-0 border-0 inline-flex items-center justify-center text-gray-500 ml-4">
@@ -196,6 +216,12 @@ function ProductInfo() {
                             </div>
                         </div>
                     </div>
+                    ) : (
+                        <div className="text-center py-10">
+                            <h2 className="text-2xl font-semibold text-gray-700">Product not found</h2>
+                            <p className="text-gray-500 mt-2">The product you are looking for might be unavailable or does not exist.</p>
+                        </div>
+                    ))}
                 </div>
             </section>
 

@@ -14,6 +14,7 @@ import MyState from "./context/data/myState";
 import Signup from "./pages/registration/Signup";
 import Login from "./pages/registration/Login";
 import ProductInfo from "./pages/productInfo/ProductInfo";
+import Allproducts from "./pages/allproducts/AllProducts";
 import AddProduct from "./pages/admin/page/AddProduct";
 import UpdateProduct from "./pages/admin/page/UpdateProduct";
 import { ToastContainer } from 'react-toastify';
@@ -39,6 +40,7 @@ function App() {
         <Route path="/login" element={<Login/>}/>
         <Route path="/signup" element={<Signup/>}/>
         <Route path="/productinfo/:id" element={<ProductInfo/>}/>
+        <Route path="/allproducts" element={<Allproducts/>}/>
         <Route path="/addproduct" element={
           <ProtectedRouteForAdmin>
             <AddProduct/>
