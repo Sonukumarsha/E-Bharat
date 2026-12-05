@@ -101,6 +101,10 @@ function Cart() {
       })
     }
 
+
+
+
+    // Check if all required fields are filled
     if (!name || !pincode || !phoneNumber || !address) {
       return toast.error("Please fill all the details", {
         position: "top-center",

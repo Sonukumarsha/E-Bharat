@@ -7,6 +7,8 @@ function UpdateProduct() {
         const context = useContext(myContext);
         const {Products, setProducts, updateProduct } = context
     return (
+
+        
         <div>
             <div className=' flex justify-center items-center h-screen'>
                 <div className=' bg-gray-800 px-10 py-10 rounded-xl '>
